@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Edulink Pro | Multi-Semester Academic Portal</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f0f4fa 0%, #e3eaf3 100%);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .app-wrapper {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    .premium-header {
+      background: linear-gradient(120deg, #0a2b3e 0%, #1a4a6f 100%);
+      padding: 1rem 1.5rem;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area h1 {
+      font-size: clamp(1.3rem, 5vw, 1.8rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #cde3ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .accent-badge {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(4px);
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel {
+      padding: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .panel { padding: 2rem; }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Auth Card */
+    .auth-card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.8rem;
+      box-shadow: 0 20px 35px -10px rgba(0,0,0,0.1);
+    }
+
+    .role-tabs {
+      display: flex;
+      gap: 0.8rem;
+      background: #f1f5f9;
+      padding: 0.4rem;
+      border-radius: 3rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 0.6rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .role-tab.active {
+      background: #1e4a76;
+      color: white;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      font-weight: 600;
+      color: #0f2b3d;
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1.2rem;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1e4a76;
+      box-shadow: 0 0 0 3px rgba(30,74,118,0.15);
+    }
+
+    button {
+      background: #1e4a76;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-content: center;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 1rem;
+      padding: 0.7rem;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .stat-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f2b3d;
+      border-left: 4px solid #3b82f6;
+      padding-left: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .semester-selector {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 1.2rem;
+      align-items: center;
+    }
+
+    .semester-btn {
+      background: #e2e8f0;
+      color: #1e4a76;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .semester-btn.active {
+      background: #1e4a76;
+      color: white;
+    }
+
+    .year-selector {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .year-selector select {
+      width: auto;
+      padding: 0.5rem 1rem;
+      background: white;
+    }
+
+    .grade-item, .absence-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .grade-score {
+      background: #eef2ff;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      background: #e2e8f0;
+      border-radius: 1rem;
+      height: 8px;
+      margin: 0.8rem 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #3b82f6, #1e4a76);
+      width: 0%;
+      height: 100%;
+    }
+
+    .big-percent {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1e4a76, #3b82f6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .schedule-wrapper {
+      overflow-x: auto;
+    }
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+    }
+    .schedule-table th, .schedule-table td {
+      padding: 0.7rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid #eef2ff;
+      font-size: 0.85rem;
+    }
+    .teacher-badge {
+      background: #e6f0fa;
+      border-radius: 2rem;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.7rem;
+      display: inline-block;
+    }
+
+    canvas {
+      max-height: 200px;
+      width: 100%;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .semester-selector { flex-direction: column; align-items: stretch; }
+      .year-selector { justify-content: space-between; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <div class="glass-card">
+    <div class="premium-header">
+      <div class="logo-area"><h1><i class="fas fa-landmark"></i> Edulink Pro</h1><p>multi-semester analytics</p></div>
+      <div class="accent-badge"><i class="fas fa-calendar-alt"></i> Academic Hub</div>
+    </div>
+
+    <!-- AUTH PANEL (same as before) -->
+    <div id="authPanel" class="panel">
+      <div class="auth-card">
+        <div class="role-tabs"><div class="role-tab active" data-role="student">Student</div><div class="role-tab" data-role="teacher">Teacher</div></div>
+        <div id="loginForm">
+          <h2>Welcome back</h2>
+          <div class="form-group"><label>Email</label><input type="email" id="loginEmail" value="alex@edulink.edu"></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginPassword" value="pass123"></div>
+          <button id="doLoginBtn" style="width:100%;">Log In</button>
+          <div class="switch-text" style="margin-top:1rem; text-align:center;">No account? <span id="showSignupBtn" style="color:#1e4a76; cursor:pointer; font-weight:600;">Create</span></div>
+          <div id="loginError" class="error-msg hidden"></div>
+        </div>
+        <div id="signupForm" class="hidden">
+          <h2>Create account</h2>
+          <div class="form-group"><label>Full Name</label><input type="text" id="signupName"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="signupEmail"></div>
+          <div class="form-group"><label>Password</label><input type="password" id="signupPassword"></div>
+          <div class="form-group"><label>Role</label><select id="signupRole"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>
+          <div style="display:flex; gap:0.8rem;"><button id="doSignupBtn">Sign Up</button><button id="backToLoginBtn" class="btn-secondary">Back</button></div>
+          <div id="signupError" class="error-msg hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT DASHBOARD (with multi-semester & year) -->
+    <div id="studentDashboard" class="panel hidden">
+      <div class="flex-between">
+        <div><h2><i class="fas fa-user-graduate"></i> <span id="studentName"></span></h2><p>Academic record across semesters</p></div>
+        <button id="logoutStudentBtn" class="btn-danger">Logout</button>
+      </div>
+
+      <!-- Semester & Year Selector -->
+      <div class="semester-selector">
+        <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+          <div class="semester-btn" data-sem="Fall">🍂 Fall</div>
+          <div class="semester-btn" data-sem="Spring">🌸 Spring</div>
+          <div class="semester-btn" data-sem="Summer">☀️ Summer</div>
+        </div>
+        <div class="year-selector">
+          <label><i class="fas fa-calendar"></i> Academic Year:</label>
+          <select id="yearSelect">
+            <option value="2024">2024-2025</option>
+            <option value="2025" selected>2025-2026</option>
+            <option value="2026">2026-2027</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="stat-card"><div class="stat-header"><i class="fas fa-chart-line"></i> Grades (<span id="currentSemLabel">Spring 2025</span>)</div><ul id="studentGradesList" style="list-style:none;"></ul></div>
+        <div class="stat-card"><div class="stat-header"><i class="fas fa-clock"></i> Attendance & Absences</div><ul id="studentAbsencesList" style="list-style:none;"></ul><div class="attendance-circle"><div class="big-percent" id="studentAttPercent">0%</div><div class="progress-bar-bg"><div class="progress-fill" id="studentAttFill"></div></div><div class="att-meta"><span>📚 Total: <span id="totalClassesSpan">0</span></span><span>❌ Absent: <span id="absentCountSpan">0</span></span><span>✅ Present: <span id="presentCountSpan">0</span></span></div></div></div>
+        <div class="stat-card"><div class="stat-header"><i class="fas fa-calendar-week"></i> Weekly Schedule</div><div class="schedule-wrapper"><table class="schedule-table"><thead><tr><th>Day</th><th>Subject</th><th>Time</th><th>Teacher</th></tr></thead><tbody id="studentScheduleBody"></tbody></table></div></div>
+      </div>
+      <div class="stat-card"><div class="stat-header"><i class="fas fa-chart-simple"></i> Performance Trend</div><canvas id="gradesChart"></canvas></div>
+    </div>
+
+    <!-- TEACHER DASHBOARD (simplified but with semester awareness) -->
+    <div id="teacherDashboard" class="panel hidden">
+      <div class="flex-between"><div><h2><i class="fas fa-chalkboard"></i> Teacher: <span id="teacherName"></span></h2><p>Manage grades across semesters</p></div><button id="logoutTeacherBtn" class="btn-danger">Logout</button></div>
+      <div class="dashboard-grid">
+        <div class="stat-card"><div class="stat-header"><i class="fas fa-pen-fancy"></i> Update Grade</div>
+          <div class="form-group"><label>Student</label><select id="teacherStudentSelect"></select></div>
+          <div class="form-group"><label>Semester</label><select id="teacherSemSelect"><option value="Fall">Fall</option><option value="Spring">Spring</option><option value="Summer">Summer</option></select></div>
+          <div class="form-group"><label>Year</label><select id="teacherYearSelect"><option value="2024">2024-2025</option><option value="2025" selected>2025-2026</option><option value="2026">2026-2027</option></select></div>
+          <div class="form-group"><label>Subject</label><select id="gradeSubjectSelect"><option>Mathematics</option><option>Physics</option><option>Computer Science</option><option>English</option></select></div>
+          <div class="form-group"><label>Score (0-100)</label><input type="number" id="gradeScoreInput" min="0" max="100"></div>
+          <button id="updateGradeBtn">Update Grade</button>
+          <div id="teacherMsg" style="margin-top:1rem; color:#059669;"></div>
+        </div>
+        <div class="stat-card"><div class="stat-header"><i class="fas fa-users"></i> Student Overview</div><div id="studentsOverviewList"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================= MULTI-SEMESTER DATA MODEL =======================
+  let users = [];
+
+  // Weekly schedule (shared)
+  const weeklySchedule = [
+    { day: "Monday", subject: "Mathematics", time: "09:00-10:30", teacher: "Prof. Eleanor Davis" },
+    { day: "Monday", subject: "Physics", time: "11:00-12:30", teacher: "Dr. James Carter" },
+    { day: "Tuesday", subject: "Computer Science", time: "09:00-10:30", teacher: "Prof. Sophia Lee" },
+    { day: "Tuesday", subject: "English", time: "13:00-14:30", teacher: "Dr. Olivia Adams" },
+    { day: "Wednesday", subject: "Mathematics", time: "10:00-11:30", teacher: "Prof. Eleanor Davis" },
+    { day: "Wednesday", subject: "Physics Lab", time: "13:00-15:00", teacher: "Dr. James Carter" },
+    { day: "Thursday", subject: "CS Lab", time: "09:00-10:30", teacher: "Prof. Sophia Lee" },
+    { day: "Thursday", subject: "English Lit", time: "11:00-12:30", teacher: "Dr. Olivia Adams" },
+    { day: "Friday", subject: "Mathematics", time: "10:00-11:30", teacher: "Prof. Eleanor Davis" },
+    { day: "Friday", subject: "Workshop", time: "14:00-16:00", teacher: "Guest Faculty" }
+  ];
+
+  // Initialize with multi-semester data for each student
+  function initData() {
+    const stored = localStorage.getItem("edulink_multi_semester");
+    if(stored) return JSON.parse(stored);
+    return {
+      users: [
+        { 
+          id: "s1", name: "Alex Johnson", email: "alex@edulink.edu", password: "pass123", role: "student",
+          academicHistory: {
+            "2024": { Fall: { grades: [{ subject: "Mathematics", score: 82 },{ subject: "Physics", score: 78 },{ subject: "Computer Science", score: 80 },{ subject: "English", score: 75 }], absences: 3, totalClasses: 28 },
+                         Spring: { grades: [{ subject: "Mathematics", score: 85 },{ subject: "Physics", score: 81 },{ subject: "Computer Science", score: 83 },{ subject: "English", score: 79 }], absences: 2, totalClasses: 30 } },
+            "2025": { Fall: { grades: [{ subject: "Mathematics", score: 88 },{ subject: "Physics", score: 92 },{ subject: "Computer Science", score: 85 },{ subject: "English", score: 78 }], absences: 2, totalClasses: 32 },
+                         Spring: { grades: [{ subject: "Mathematics", score: 90 },{ subject: "Physics", score: 94 },{ subject: "Computer Science", score: 89 },{ subject: "English", score: 84 }], absences: 1, totalClasses: 32 } }
+          }
+        },
+        { 
+          id: "s2", name: "Maria Garcia", email: "maria@edulink.edu", password: "maria456", role: "student",
+          academicHistory: {
+            "2024": { Fall: { grades: [{ subject: "Mathematics", score: 90 },{ subject: "Physics", score: 88 },{ subject: "Computer Science", score: 92 },{ subject: "English", score: 85 }], absences: 1, totalClasses: 28 },
+                         Spring: { grades: [{ subject: "Mathematics", score: 92 },{ subject: "Physics", score: 90 },{ subject: "Computer Science", score: 94 },{ subject: "English", score: 87 }], absences: 1, totalClasses: 30 } },
+            "2025": { Fall: { grades: [{ subject: "Mathematics", score: 94 },{ subject: "Physics", score: 89 },{ subject: "Computer Science", score: 97 },{ subject: "English", score: 88 }], absences: 1, totalClasses: 32 },
+                         Spring: { grades: [{ subject: "Mathematics", score: 96 },{ subject: "Physics", score: 93 },{ subject: "Computer Science", score: 98 },{ subject: "English", score: 91 }], absences: 0, totalClasses: 32 } }
+          }
+        },
+        { id: "t1", name: "Prof. Eleanor Davis", email: "teacher@edulink.edu", password: "teach123", role: "teacher" }
+      ]
+    };
+  }
+
+  let data = initData();
+  users = data.users;
+  function persist() { localStorage.setItem("edulink_multi_semester", JSON.stringify({ users })); }
+
+  let currentUser = null;
+  let currentSemester = "Spring";
+  let currentYear = "2025";
+  let gradesChartInstance = null;
+
+  function findUserByEmail(email) { return users.find(u => u.email.toLowerCase() === email.toLowerCase()); }
+  function findUserById(id) { return users.find(u => u.id === id); }
+
+  // Get academic data for a student for given year+semester
+  function getAcademicData(student, year, semester) {
+    if(!student.academicHistory) return null;
+    if(!student.academicHistory[year]) return null;
+    return student.academicHistory[year][semester] || null;
+  }
+
+  // Update grade in multi-semester structure (teacher)
+  function updateStudentGradeMulti(studentId, year, semester, subject, newScore) {
+    const student = findUserById(studentId);
+    if(!student || student.role !== 'student') return false;
+    if(!student.academicHistory) student.academicHistory = {};
+    if(!student.academicHistory[year]) student.academicHistory[year] = {};
+    if(!student.academicHistory[year][semester]) {
+      student.academicHistory[year][semester] = { grades: [], absences: 0, totalClasses: 30 };
+    }
+    const semData = student.academicHistory[year][semester];
+    const gradeIdx = semData.grades.findIndex(g => g.subject === subject);
+    if(gradeIdx !== -1) semData.grades[gradeIdx].score = parseInt(newScore);
+    else semData.grades.push({ subject, score: parseInt(newScore) });
+    persist();
+    return true;
+  }
+
+  // Render student dashboard based on selected semester/year
+  function renderStudentDashboard() {
+    if(!currentUser || currentUser.role !== 'student') return;
+    document.getElementById("studentName").innerText = currentUser.name;
+    document.getElementById("currentSemLabel").innerText = `${currentSemester} ${currentYear}`;
+    
+    const semData = getAcademicData(currentUser, currentYear, currentSemester);
+    if(!semData) {
+      document.getElementById("studentGradesList").innerHTML = '<li>No data for this semester.</li>';
+      document.getElementById("studentAbsencesList").innerHTML = '<li>No attendance records.</li>';
+      document.getElementById("studentAttPercent").innerHTML = '0%';
+      document.getElementById("studentAttFill").style.width = '0%';
+      document.getElementById("totalClassesSpan").innerText = '0';
+      document.getElementById("absentCountSpan").innerText = '0';
+      document.getElementById("presentCountSpan").innerText = '0';
+      if(gradesChartInstance) gradesChartInstance.destroy();
+      return;
+    }
+    
+    const grades = semData.grades;
+    const totalClasses = semData.totalClasses || 30;
+    const absences = semData.absences || 0;
+    const present = totalClasses - absences;
+    const percent = totalClasses ? Math.round((present/totalClasses)*100) : 0;
+    
+    document.getElementById("studentGradesList").innerHTML = grades.map(g => `<li class="grade-item"><span>${g.subject}</span><span class="grade-score">${g.score}%</span></li>`).join('');
+    document.getElementById("studentAbsencesList").innerHTML = absences > 0 ? `<li class="absence-item"><span>📅 Total absences this term</span><span>${absences} day(s)</span></li>` : '<li>🎉 Perfect attendance this semester!</li>';
+    document.getElementById("studentAttPercent").innerHTML = `${percent}%`;
+    document.getElementById("studentAttFill").style.width = `${percent}%`;
+    document.getElementById("totalClassesSpan").innerText = totalClasses;
+    document.getElementById("absentCountSpan").innerText = absences;
+    document.getElementById("presentCountSpan").innerText = present;
+    
+    // Schedule (static for demo)
+    const tbody = document.getElementById("studentScheduleBody");
+    tbody.innerHTML = weeklySchedule.map(s => `<tr><td>${s.day}</td><td><strong>${s.subject}</strong></td><td>${s.time}</td><td><span class="teacher-badge">${s.teacher}</span></td></tr>`).join('');
+    
+    // Chart
+    if(gradesChartInstance) gradesChartInstance.destroy();
+    const ctx = document.getElementById('gradesChart').getContext('2d');
+    gradesChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: grades.map(g=>g.subject), datasets: [{ label: `Grade % (${currentSemester} ${currentYear})`, data: grades.map(g=>g.score), backgroundColor: '#3b82f6', borderRadius: 8 }] },
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { max: 100, beginAtZero: true } } }
+    });
+  }
+
+  function renderTeacherDashboard() {
+    if(!currentUser || currentUser.role !== 'teacher') return;
+    document.getElementById("teacherName").innerHTML = currentUser.name;
+    const students = users.filter(u => u.role === 'student');
+    const selectEl = document.getElementById("teacherStudentSelect");
+    selectEl.innerHTML = students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    
+    const overviewDiv = document.getElementById("studentsOverviewList");
+    overviewDiv.innerHTML = students.map(s => {
+      // show latest semester summary
+      const latestYear = "2025";
+      const latestSem = "Spring";
+      const semData = getAcademicData(s, latestYear, latestSem);
+      const avgGrade = semData ? Math.round(semData.grades.reduce((a,b)=>a+b.score,0)/semData.grades.length) : 'N/A';
+      const attPercent = semData && semData.totalClasses ? Math.round(((semData.totalClasses - (semData.absences||0))/semData.totalClasses)*100) : 0;
+      return `<div class="student-list-item"><div><strong>${s.name}</strong> | 📊 Avg: ${avgGrade}% | 📈 Attend: ${attPercent}%</div><small>${s.email}</small></div>`;
+    }).join('');
+  }
+
+  // Teacher update handler (respects semester/year)
+  function handleTeacherUpdate() {
+    const studentId = document.getElementById("teacherStudentSelect").value;
+    const semester = document.getElementById("teacherSemSelect").value;
+    const year = document.getElementById("teacherYearSelect").value;
+    const subject = document.getElementById("gradeSubjectSelect").value;
+    const score = parseInt(document.getElementById("gradeScoreInput").value);
+    if(isNaN(score) || score<0 || score>100) { alert("Enter valid score 0-100"); return; }
+    const success = updateStudentGradeMulti(studentId, year, semester, subject, score);
+    if(success) {
+      document.getElementById("teacherMsg").innerHTML = `<i class="fas fa-check"></i> Updated ${subject} for ${semester} ${year}`;
+      setTimeout(()=> document.getElementById("teacherMsg").innerHTML = '', 2000);
+      if(currentUser?.role === 'teacher') renderTeacherDashboard();
+      // Also refresh student dashboard if same student is logged? optional
+    } else { alert("Error updating grade"); }
+    document.getElementById("gradeScoreInput").value = '';
+  }
+
+  // AUTH Logic
+  let selectedAuthRole = "student";
+  document.querySelectorAll(".role-tab").forEach(tab => {
+    tab.addEventListener("click", function() {
+      document.querySelectorAll(".role-tab").forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      selectedAuthRole = this.getAttribute("data-role");
+    });
+  });
+
+  function switchToLogin() { document.getElementById("loginForm").classList.remove("hidden"); document.getElementById("signupForm").classList.add("hidden"); clearErrors(); }
+  function switchToSignup() { document.getElementById("loginForm").classList.add("hidden"); document.getElementById("signupForm").classList.remove("hidden"); clearErrors(); }
+  function clearErrors() { document.getElementById("loginError")?.classList.add("hidden"); document.getElementById("signupError")?.classList.add("hidden"); }
+  function showLoginError(msg) { let e = document.getElementById("loginError"); e.innerText = msg; e.classList.remove("hidden"); }
+  function showSignupError(msg) { let e = document.getElementById("signupError"); e.innerText = msg; e.classList.remove("hidden"); }
+
+  function performLogin() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const pwd = document.getElementById("loginPassword").value;
+    const user = findUserByEmail(email);
+    if(!user) return showLoginError("Account not found.");
+    if(user.password !== pwd) return showLoginError("Wrong password.");
+    if(user.role !== selectedAuthRole) return showLoginError(`This is a ${user.role} account. Switch role.`);
+    currentUser = user;
+    if(currentUser.role === 'student') {
+      document.getElementById("authPanel").classList.add("hidden");
+      document.getElementById("studentDashboard").classList.remove("hidden");
+      document.getElementById("teacherDashboard").classList.add("hidden");
+      renderStudentDashboard();
+    } else {
+      document.getElementById("authPanel").classList.add("hidden");
+      document.getElementById("teacherDashboard").classList.remove("hidden");
+      document.getElementById("studentDashboard").classList.add("hidden");
+      renderTeacherDashboard();
+    }
+  }
+
+  function performSignup() {
+    let name = document.getElementById("signupName").value.trim();
+    let email = document.getElementById("signupEmail").value.trim();
+    let pwd = document.getElementById("signupPassword").value;
+    let role = document.getElementById("signupRole").value;
+    if(!name || !email || !pwd || pwd.length<4) return showSignupError("Valid name/email/password (min 4)");
+    if(findUserByEmail(email)) return showSignupError("Email exists");
+    const newUser = { id: Date.now()+"", name, email, password: pwd, role, academicHistory: role==='student' ? {} : null };
+    if(role === 'student') {
+      // initialize empty history
+      newUser.academicHistory = { "2025": { Spring: { grades: [{ subject: "Mathematics", score: 0 },{ subject: "Physics", score: 0 },{ subject: "Computer Science", score: 0 },{ subject: "English", score: 0 }], absences: 0, totalClasses: 32 } } };
+    }
+    users.push(newUser);
+    persist();
+    currentUser = newUser;
+    if(currentUser.role === 'student') {
+      document.getElementById("authPanel").classList.add("hidden");
+      document.getElementById("studentDashboard").classList.remove("hidden");
+      renderStudentDashboard();
+    } else {
+      document.getElementById("authPanel").classList.add("hidden");
+      document.getElementById("teacherDashboard").classList.remove("hidden");
+      renderTeacherDashboard();
+    }
+  }
+
+  function logout() { currentUser = null; document.getElementById("authPanel").classList.remove("hidden"); document.getElementById("studentDashboard").classList.add("hidden"); document.getElementById("teacherDashboard").classList.add("hidden"); switchToLogin(); }
+
+  // Event Listeners
+  document.getElementById("doLoginBtn").addEventListener("click", performLogin);
+  document.getElementById("doSignupBtn").addEventListener("click", performSignup);
+  document.getElementById("showSignupBtn").addEventListener("click", switchToSignup);
+  document.getElementById("backToLoginBtn").addEventListener("click", switchToLogin);
+  document.getElementById("logoutStudentBtn").addEventListener("click", logout);
+  document.getElementById("logoutTeacherBtn").addEventListener("click", logout);
+  document.getElementById("updateGradeBtn").addEventListener("click", handleTeacherUpdate);
+  
+  // Semester & Year selectors for student view
+  document.querySelectorAll(".semester-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".semester-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSemester = btn.getAttribute("data-sem");
+      renderStudentDashboard();
+    });
+  });
+  document.getElementById("yearSelect").addEventListener("change", (e) => { currentYear = e.target.value; renderStudentDashboard(); });
+  
+  // Set default active semester
+  document.querySelector(".semester-btn[data-sem='Spring']").classList.add("active");
+  switchToLogin();
+  if(!users.length) { data = initData(); users = data.users; persist(); }
+</script>
+</body>
+</html>
